@@ -22,7 +22,7 @@ namespace x\tag {
         // No part of the path can start with a `#` or `~`
         $test = '/' . \rawurldecode($path);
         if (false !== \strpos('/' . $path, '/#') || false !== \strpos('/' . $path, '/~')) {
-            return [404, []];
+            return 404;
         }
         \extract(\lot(), \EXTR_SKIP);
         $sub = \trim($state->x->tag->sub ?? 'tag', '/');
@@ -105,7 +105,7 @@ namespace x\tag {
                         'is' => ['error' => 0 === $count ? 404 : false],
                         'with' => ['pages' => $count > 0]
                     ]);
-                    return [0 === $count ? 404 : 200, []];
+                    return 0 === $count ? 404 : 200;
                 }
                 // For `/…/tag/:part`
                 $tags = [];
@@ -150,7 +150,7 @@ namespace x\tag {
                     'is' => ['error' => 0 === $count ? 404 : false],
                     'with' => ['tags' => $count > 0]
                 ]);
-                return [0 === $count ? 404 : 200, []];
+                return 0 === $count ? 404 : 200;
             }
             return $content;
         }
@@ -184,7 +184,7 @@ namespace x\tag {
                     \lot('t')[] = \i('Tag');
                     \lot('t')[] = $tag->title;
                     \State::set('has.pages', \q($pages) > 0);
-                    return [200, []];
+                    return 200;
                 }
                 // For `/tag/:name/:part`
                 \lot('t')[] = \i('Tag');
@@ -206,7 +206,7 @@ namespace x\tag {
                     'is' => ['error' => 0 === $count ? 404 : false],
                     'with' => ['pages' => $count > 0]
                 ]);
-                return [0 === $count ? 404 : 200, []];
+                return 0 === $count ? 404 : 200;
             }
             return $content;
         }
@@ -240,7 +240,7 @@ namespace x\tag {
             'is' => ['error' => 0 === $count ? 404 : false],
             'with' => ['tags' => $count > 0]
         ]);
-        return [0 === $count ? 404 : 200, []];
+        return 0 === $count ? 404 : 200;
     }
     if ($part = \x\page\part($path = \trim($link->path ?? "", '/'))) {
         $path = \substr($path, 0, -\strlen('/' . $part));
