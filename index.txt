@@ -16,9 +16,6 @@ version: 4.0.0
 This extension enables the tag filter feature by using the page’s `kind` property to add multiple routes, such as
 `http://127.0.0.1/article/tag/:name/1`, to each page to allow users to list all pages in the current folder by tag.
 
-[Panel](https://github.com/mecha-cms/x.panel) extension can help you to automate everything. But if you have to, you can
-still make this extension work without the GUI feature. Before we start, you need to know how this extension works.
-
 Writing a tag file is the same as writing a page file. The only difference is that you have to write the `id` property
 separately from the page. Be sure to specify a unique number for each `id.json` file. These numbers will then be used to
 associate the tag file with the `kind` property on each page:
@@ -55,8 +52,8 @@ type: Markdown
 Long description about this tag.
 ~~~
 
-To associate tags with the current page, create a `kind.json` file in the relevant folder that contains a list of tag
-IDs written in a valid JSON format:
+To associate tags with the current page, create a `tags.json` file in the relevant folder that contains a list of tag
+IDs or names written in a valid JSON format:
 
 ~~~ .txt
 .\
@@ -64,19 +61,19 @@ IDs written in a valid JSON format:
     ├── page\
     │   ├── lorem-ipsum\
     │   │   └── +\
-    │   │       └── kind.json ✔
+    │   │       └── tags.json ✔
     │   └── lorem-ipsum.txt
     └── tag\
         └── …
 ~~~
 
-Example contents of a `kind.data` file:
+Example contents of a `tags.json` file:
 
 ~~~ .json
-[ 1, 2, 3 ]
+[ 1, 2, "foo" ]
 ~~~
 
-You can also include the `kind` property in the page header, but this method may not be performance efficient when
+You can also include the `tags` property in the page header, but this method may not be performance efficient when
 reading the data:
 
 ~~~ .txt.yaml
@@ -85,7 +82,7 @@ title: Page Title
 description: Page description.
 author: Taufik Nurrohman
 type: Markdown
-kind: [ 1, 2, 3 ]
+tags: [ 1, 2, foo ]
 ...
 
 Page content goes here.

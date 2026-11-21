@@ -69,13 +69,18 @@ namespace x\tag {
                     }
                     $chunk = $tag->chunk ?? $page->chunk ?? 5;
                     $sort = \array_replace([1, 'path'], (array) ($page->sort ?? []), (array) ($tag->sort ?? []));
-                    $pages = $page->children($x, true)->is(function ($v) use ($id) {
-                        if (!$tags = $v->tags) {
+                    $pages = $page->children($x, true)->is(function ($v) use ($id, $name) {
+                        if (!$tags = $v->offsetGet('tags')) {
                             return false;
                         }
                         foreach ($tags as $tag) {
-                            if ($id === $tag->id) {
+                            if ($id === $tag || $name === $tag) {
                                 return true;
+                            }
+                            if (\is_array($tag)) {
+                                if ($id === ($tag['id'] ?? \P) || $name === ($tag['name'] ?? \P)) {
+                                    return true;
+                                }
                             }
                         }
                         return false;
@@ -108,26 +113,21 @@ namespace x\tag {
                 $sort = \array_replace([1, 'path'], (array) ($page->sort ?? []), (array) ($state->x->tag->page->sort ?? []));
                 if ($pages = $page->children($x, true)) {
                     foreach ($pages as $v) {
-                        if (!$k = $v->tags) {
+                        if (!$k = $v->offsetGet('tags')) {
                             continue;
                         }
                         foreach ((array) $k as $kk) {
+                            // Get tag by ID
+                            if (\is_int($kk)) {
+                                $kk = \To::tag($kk);
+                            }
                             // Get tag by name
                             if (\is_string($kk) && ($f = \exist(\LOT . \D . 'tag' . \D . '{#,}' . $kk . '.{' . $x . '}', 1))) {
                                 $tags[$kk] = [
                                     'parent' => $page->path,
                                     'path' => $f
                                 ];
-                                continue;
                             }
-                            // Get tag by ID
-                            if (!$kk = \To::tag($kk)) {
-                                continue;
-                            }
-                            $tags[$kk] = [
-                                'parent' => $page->path,
-                                'path' => \exist(\LOT . \D . 'tag' . \D . '{#,}' . $kk . '.{' . $x . '}', 1)
-                            ];
                         }
                     }
                 }
@@ -163,13 +163,18 @@ namespace x\tag {
             if ($file = \exist(\LOT . \D . 'tag' . \D . '{#,}' . $name . '.{' . $x . '}', 1)) {
                 $chunk = $tag->chunk ?? 5;
                 $sort = \array_replace([1, 'path'], (array) ($tag->sort ?? []));
-                $pages = \Pages::from(\LOT . \D . 'page' . \rawurldecode("" !== $path ? \D . $path : ""), $x, true)->is(function ($v) use ($id) {
-                    if (!$tags = $v->tags) {
+                $pages = \Pages::from(\LOT . \D . 'page' . \rawurldecode("" !== $path ? \D . $path : ""), $x, true)->is(function ($v) use ($id, $name) {
+                    if (!$tags = $v->offsetGet('tags')) {
                         return false;
                     }
                     foreach ($tags as $tag) {
-                        if ($id === $tag->id) {
+                        if ($id === $tag || $name === $tag) {
                             return true;
+                        }
+                        if (\is_array($tag)) {
+                            if ($id === ($tag['id'] ?? \P) || $name === ($tag['name'] ?? \P)) {
+                                return true;
+                            }
                         }
                     }
                     return false;
@@ -321,24 +326,17 @@ namespace x\tag {
         $lot = [];
         $parent = \exist(\dirname($path) . '.{' . ($x = \x\page\x()) . '}', 1) ?: null;
         foreach ((array) $tags as $tag) {
-            // Get tag by name
-            if (\is_string($tag) && ($f = \exist(\LOT . \D . 'tag' . \D . '{#,}' . $tag . '.{' . $x . '}', 1))) {
-                $lot[$tag] = [
-                    'page' => $path,
-                    'parent' => $parent,
-                    'path' => $f
-                ];
-                continue;
-            }
             // Get tag by ID
-            if (!$tag = \To::tag($tag)) {
-                continue;
+            if (\is_int($tag)) {
+                $tag = \To::tag($tag);
             }
-            $lot[$tag] = [
-                'page' => $path,
-                'parent' => $parent,
-                'path' => \exist(\LOT . \D . 'tag' . \D . '{#,}' . $tag . '.{' . $x . '}', 1)
-            ];
+            // Get tag by name
+            if (\is_string($tag) && ($path = \exist(\LOT . \D . 'tag' . \D . '{#,}' . $tag . '.{' . $x . '}', 1))) {
+                $lot[$tag] = [
+                    'parent' => $parent,
+                    'path' => $path
+                ];
+            }
         }
         return new \Tags($lot);
     });
