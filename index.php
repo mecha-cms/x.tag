@@ -32,17 +32,17 @@ namespace x\tag {
         }
         // For `/tag/:part`, `/tag/:name`, and `/tag/:name/:part`
         if (0 === \strpos($path . '/', $sub . '/')) {
-            return \Hook::fire('route.tag', [$content, $part ? '/' . $part : null, $query, $hash]);
+            return \Hook::hit('route.tag', [$content, $part ? '/' . $part : null, $query, $hash]);
         }
         if ($part && $path) {
             $a = \explode('/', $path);
             // For `/…/tag/:part`
             if ($sub === ($v = \array_pop($a))) {
-                return \Hook::fire('route.tag', [$content, ($a ? '/' . \implode('/', $a) : "") . '/' . $part, $query, $hash]);
+                return \Hook::hit('route.tag', [$content, ($a ? '/' . \implode('/', $a) : "") . '/' . $part, $query, $hash]);
             }
             // For `/…/tag/:name/:part`
             if ($sub === \array_pop($a) && \exist(\LOT . \D . 'tag' . \D . '{#,}' . \rawurldecode($v) . '.{' . \x\page\x() . '}', 1)) {
-                return \Hook::fire('route.tag', [$content, ($a ? '/' . \implode('/', $a) : "") . '/' . $part, $query, $hash]);
+                return \Hook::hit('route.tag', [$content, ($a ? '/' . \implode('/', $a) : "") . '/' . $part, $query, $hash]);
             }
         }
         return $content;
