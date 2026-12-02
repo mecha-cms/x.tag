@@ -41,7 +41,7 @@ namespace x\tag {
                 return \Hook::hit('route.tag', [$content, ($a ? '/' . \implode('/', $a) : "") . '/' . $part, $query, $hash]);
             }
             // For `/…/tag/:name/:part`
-            if ($sub === \array_pop($a) && \exist(\LOT . \D . 'tag' . \D . '{#,}' . \rawurldecode($v) . '.{' . \x\page\x() . '}', 1)) {
+            if ($sub === \array_pop($a) && \exist(\LOT . \D . 'tag' . \D . '{#,}' . \rawurldecode($v) . '.{' . \x\page\seek() . '}', 1)) {
                 return \Hook::hit('route.tag', [$content, ($a ? '/' . \implode('/', $a) : "") . '/' . $part, $query, $hash]);
             }
         }
@@ -57,14 +57,14 @@ namespace x\tag {
         }
         $at = ($part ?? 0) - 1;
         $sub = \trim($state->x->tag->sub ?? 'tag', '/');
-        $x = \x\page\x();
+        $x = \x\page\seek();
         // For `/…/tag/:part`, and `/…/tag/:name/:part`
         if ($at >= 0 && $path) {
             if ($file = \exist(\LOT . \D . 'page' . \D . \rawurldecode($path) . '.{' . $x . '}', 1)) {
                 \lot('page', $page = new \Page($file));
                 // For `/…/tag/:name/:part`
                 if ($name = $state->q('tag.name')) {
-                    if (null === ($id = \From::tag($name))) {
+                    if (null === ($id = seek\id($name))) {
                         return $content;
                     }
                     $chunk = $tag->chunk ?? $page->chunk ?? 5;
@@ -117,11 +117,11 @@ namespace x\tag {
                             continue;
                         }
                         foreach ((array) $k as $kk) {
-                            // Get tag by ID
+                            // Get tag name by ID
                             if (\is_int($kk)) {
-                                $kk = \To::tag($kk);
+                                $kk = seek\name($kk);
                             }
-                            // Get tag by name
+                            // Get tag path by name
                             if (\is_string($kk) && ($f = \exist(\LOT . \D . 'tag' . \D . '{#,}' . $kk . '.{' . $x . '}', 1))) {
                                 $tags[$kk] = [
                                     'parent' => $page->path,
@@ -156,7 +156,7 @@ namespace x\tag {
         }
         // For `/tag/:name`, and `/tag/:name/:part`
         if ($name = $state->q('tag.name')) {
-            if (null === ($id = \From::tag($name))) {
+            if (null === ($id = seek\id($name))) {
                 return $content;
             }
             \lot('page', $tag);
@@ -247,7 +247,7 @@ namespace x\tag {
     }
     $at = ($part ?? 0) - 1;
     $sub = \trim($state->x->tag->sub ?? 'tag', '/');
-    $x = \x\page\x();
+    $x = \x\page\seek();
     // For `/tag/…`
     if (0 === \strpos($path . '/', $sub . '/')) {
         \Hook::set('route.page', __NAMESPACE__ . "\\route__page", 90);
@@ -324,13 +324,13 @@ namespace x\tag {
             return null;
         }
         $lot = [];
-        $parent = \exist(\dirname($path) . '.{' . ($x = \x\page\x()) . '}', 1) ?: null;
+        $parent = \exist(\dirname($path) . '.{' . ($x = \x\page\seek()) . '}', 1) ?: null;
         foreach ((array) $tags as $tag) {
-            // Get tag by ID
+            // Get tag name by ID
             if (\is_int($tag)) {
-                $tag = \To::tag($tag);
+                $tag = seek\name($tag);
             }
-            // Get tag by name
+            // Get tag path by name
             if (\is_string($tag) && ($path = \exist(\LOT . \D . 'tag' . \D . '{#,}' . $tag . '.{' . $x . '}', 1))) {
                 $lot[$tag] = [
                     'parent' => $parent,
