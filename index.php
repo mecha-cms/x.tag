@@ -88,7 +88,9 @@ namespace x\tag {
                     \lot('t')[] = $page->title;
                     \lot('t')[] = \i('Tag');
                     \lot('t')[] = $tag->title;
-                    \lot('t')[] = \i('Pages');
+                    if ($at > 0) {
+                        \lot('t')[] = \i('Page %d', [$part]);
+                    }
                     $pager = \Pager::from($pages);
                     $pager->path = $path . '/' . $sub . '/' . $name;
                     \lot('pager', $pager = $pager->chunk($chunk, $at));
@@ -189,7 +191,9 @@ namespace x\tag {
                 // For `/tag/:name/:part`
                 \lot('t')[] = \i('Tag');
                 \lot('t')[] = $tag->title;
-                \lot('t')[] = \i('Pages');
+                if ($at > 0) {
+                    \lot('t')[] = \i('Page %d', [$part]);
+                }
                 $pager = \Pager::from($pages);
                 $pager->path = $path . '/' . $sub . '/' . $name;
                 \lot('pager', $pager = $pager->chunk($chunk, $at));
