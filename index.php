@@ -20,16 +20,12 @@ namespace x\tag {
             $path = \substr($path, 0, -\strlen('/' . $part));
         }
         // No part of the path can start with a `#` or `~`
-        $test = '/' . \rawurldecode($path);
-        if (false !== \strpos('/' . $path, '/#') || false !== \strpos('/' . $path, '/~')) {
+        $p = '/' . \rawurldecode($path);
+        if (false !== \strpos($p, '/#') || false !== \strpos($p, '/~')) {
             return 404;
         }
         \extract(\lot(), \EXTR_SKIP);
         $sub = \trim($state->x->tag->sub ?? 'tag', '/');
-        // For `/tag`
-        if (!$part && $path === $sub) {
-            return $content;
-        }
         // For `/tag/:part`, `/tag/:name`, and `/tag/:name/:part`
         if (0 === \strpos($path . '/', $sub . '/')) {
             return \Hook::hit('route.tag', [$content, $part ? '/' . $part : null, $query, $hash]);
@@ -64,11 +60,9 @@ namespace x\tag {
                 \lot('page', $page = new \Page($file));
                 // For `/…/tag/:name/:part`
                 if ($name = $state->q('tag.name')) {
-                    if (null === ($id = seek\id($name))) {
-                        return $content;
-                    }
                     $chunk = $tag->chunk ?? $page->chunk ?? 5;
-                    $sort = \array_replace([1, 'path'], (array) ($page->sort ?? []), (array) ($tag->sort ?? []));
+                    $id = seek\id($name);
+                    $sort = \patch([1, 'path'], (array) ($page->sort ?? []), (array) ($tag->sort ?? []));
                     $pages = $page->children($x, true)->is(function ($v) use ($id, $name) {
                         if (!$tags = $v->offsetGet('tags')) {
                             return false;
@@ -76,11 +70,6 @@ namespace x\tag {
                         foreach ($tags as $tag) {
                             if ($id === $tag || $name === $tag) {
                                 return true;
-                            }
-                            if (\is_array($tag)) {
-                                if ($id === ($tag['id'] ?? \P) || $name === ($tag['name'] ?? \P)) {
-                                    return true;
-                                }
                             }
                         }
                         return false;
@@ -110,9 +99,9 @@ namespace x\tag {
                     return 0 === $count ? 404 : 200;
                 }
                 // For `/…/tag/:part`
-                $tags = [];
                 $chunk = $state->x->tag->page->chunk ?? $page->chunk ?? 5;
-                $sort = \array_replace([1, 'path'], (array) ($page->sort ?? []), (array) ($state->x->tag->page->sort ?? []));
+                $sort = \patch([1, 'path'], (array) ($page->sort ?? []), (array) ($state->x->tag->lot->sort ?? []));
+                $tags = [];
                 if ($pages = $page->children($x, true)) {
                     foreach ($pages as $v) {
                         if (!$k = $v->offsetGet('tags')) {
@@ -136,6 +125,9 @@ namespace x\tag {
                 $tags = \Tags::from(\array_values($tags))->sort($sort);
                 \lot('t')[] = $page->title;
                 \lot('t')[] = \i('Tags');
+                if ($at > 0) {
+                    \lot('t')[] = \i('Page %d', [$part]);
+                }
                 $pager = \Pager::from($tags);
                 $pager->path = $path . '/' . $sub;
                 \lot('pager', $pager = $pager->chunk($chunk, $at));
@@ -158,13 +150,11 @@ namespace x\tag {
         }
         // For `/tag/:name`, and `/tag/:name/:part`
         if ($name = $state->q('tag.name')) {
-            if (null === ($id = seek\id($name))) {
-                return $content;
-            }
             \lot('page', $tag);
             if ($file = \exist(\LOT . \D . 'tag' . \D . '{#,}' . $name . '.{' . $x . '}', 1)) {
                 $chunk = $tag->chunk ?? 5;
-                $sort = \array_replace([1, 'path'], (array) ($tag->sort ?? []));
+                $id = seek\id($name);
+                $sort = \patch([1, 'path'], (array) ($tag->sort ?? []));
                 $pages = \Pages::from(\LOT . \D . 'page' . \rawurldecode("" !== $path ? \D . $path : ""), $x, true)->is(function ($v) use ($id, $name) {
                     if (!$tags = $v->offsetGet('tags')) {
                         return false;
@@ -172,11 +162,6 @@ namespace x\tag {
                     foreach ($tags as $tag) {
                         if ($id === $tag || $name === $tag) {
                             return true;
-                        }
-                        if (\is_array($tag)) {
-                            if ($id === ($tag['id'] ?? \P) || $name === ($tag['name'] ?? \P)) {
-                                return true;
-                            }
                         }
                     }
                     return false;
@@ -214,9 +199,9 @@ namespace x\tag {
             }
             return $content;
         }
-        $chunk = $state->x->tag->page->chunk ?? 5;
-        $deep = $state->x->tag->page->deep ?? 0;
-        $sort = \array_replace([1, 'path'], (array) ($state->x->tag->page->sort ?? []));
+        $chunk = $state->x->tag->lot->chunk ?? 5;
+        $deep = $state->x->tag->lot->deep ?? 0;
+        $sort = \patch([1, 'path'], (array) ($state->x->tag->lot->sort ?? []));
         // For `/tag/:part`
         $pages = \Tags::from(\LOT . \D . 'tag', $x)->sort($sort);
         $pager = \Pager::from($pages);
@@ -224,7 +209,7 @@ namespace x\tag {
         $pager->path = $sub;
         $pager->query = $query;
         \lot('page', $page = new \Page([
-            'description' => \i('List of site %s.', 'tags'),
+            'description' => \i('List of %s.', 'tags'),
             'exist' => true,
             'title' => \i('Tags'),
             'type' => 'HTML'
@@ -252,71 +237,73 @@ namespace x\tag {
     $at = ($part ?? 0) - 1;
     $sub = \trim($state->x->tag->sub ?? 'tag', '/');
     $x = \x\page\x();
-    // For `/tag/…`
-    if (0 === \strpos($path . '/', $sub . '/')) {
-        \Hook::set('route.page', __NAMESPACE__ . "\\route__page", 90);
-        \Hook::set('route.tag', __NAMESPACE__ . "\\route__tag", 100);
-        \State::set([
-            'is' => [
-                'tag' => $at < 0 && $path !== $sub,
-                'tags' => $at >= 0
-            ]
-        ]);
-        // For `/tag/:name/…`
-        if ("" !== ($v = \substr($path, \strlen($sub) + 1))) {
-            if ($file = \exist(\LOT . \D . 'tag' . \D . '{#,}' . \rawurldecode(\strtr($v, '/', \D)) . '.{' . $x . '}', 1)) {
-                \lot('tag', $tag = new \Tag($file));
-            }
-            // A tag does not need to exist in order to declare route query data. Given the subjective nature of this
-            // method, it is up to the developer of the extension to keep track of the data for later use. It can then
-            // be used across the route since Mecha lacks a native mechanism to collect route information.
-            \State::set([
-                'q' => [
-                    'tag' => [
-                        'name' => $v,
-                        'part' => $at >= 0 ? $part : null
-                    ]
-                ]
-            ]);
-        }
-    } else {
-        $a = \explode('/', $path);
-        $v = \array_pop($a);
-        // For `/…/tag/:part`
-        if ($a && $at >= 0 && $v === $sub) {
-            if (\exist(\LOT . \D . 'page' . \D . \rawurldecode(\implode(\D, $a)) . '.{' . $x . '}', 1)) {
-                \Hook::set('route.page', __NAMESPACE__ . "\\route__page", 90);
-                \Hook::set('route.tag', __NAMESPACE__ . "\\route__tag", 100);
-            }
+    if (!\exist(\LOT . \D . 'page' . \D . $path . '.{' . $x . '}', 1)) {
+        // For `/tag/…`
+        if (0 === \strpos($path . '/', $sub . '/')) {
+            \Hook::set('route.page', __NAMESPACE__ . "\\route__page", 90);
+            \Hook::set('route.tag', __NAMESPACE__ . "\\route__tag", 100);
             \State::set([
                 'is' => [
-                    'tag' => false,
-                    'tags' => true
+                    'tag' => $at < 0 && $path !== $sub,
+                    'tags' => $at >= 0
                 ]
             ]);
-        } else {
-            $r = \array_pop($a);
-            // For `/…/tag/:name/:part`
-            if ($a && $at >= 0 && $r === $sub) {
-                if ($file = \exist(\LOT . \D . 'tag' . \D . '{#,}' . \rawurldecode($v) . '.{' . $x . '}', 1)) {
-                    \lot('tag', new \Tag($file, [
-                        'parent' => \exist(\LOT . \D . 'page' . \D . \rawurldecode(\implode(\D, $a)) . '.{' . $x . '}', 1) ?: null
-                    ]));
+            // For `/tag/:name/…`
+            if ("" !== ($v = \substr($path, \strlen($sub) + 1))) {
+                if ($file = \exist(\LOT . \D . 'tag' . \D . '{#,}' . \rawurldecode(\strtr($v, '/', \D)) . '.{' . $x . '}', 1)) {
+                    \lot('tag', $tag = new \Tag($file));
                 }
-                \Hook::set('route.page', __NAMESPACE__ . "\\route__page", 90);
-                \Hook::set('route.tag', __NAMESPACE__ . "\\route__tag", 100);
+                // A tag does not need to exist in order to declare route query data. Given the subjective nature of this
+                // method, it is up to the developer of the extension to keep track of the data for later use. It can then
+                // be used across the route since Mecha lacks a native mechanism to collect route information.
+                \State::set([
+                    'q' => [
+                        'tag' => [
+                            'name' => $v,
+                            'part' => $at >= 0 ? $part : null
+                        ]
+                    ]
+                ]);
+            }
+        } else {
+            $a = \explode('/', $path);
+            $v = \array_pop($a);
+            // For `/…/tag/:part`
+            if ($a && $at >= 0 && $v === $sub) {
+                if (\exist(\LOT . \D . 'page' . \D . \rawurldecode(\implode(\D, $a)) . '.{' . $x . '}', 1)) {
+                    \Hook::set('route.page', __NAMESPACE__ . "\\route__page", 90);
+                    \Hook::set('route.tag', __NAMESPACE__ . "\\route__tag", 100);
+                }
                 \State::set([
                     'is' => [
                         'tag' => false,
                         'tags' => true
-                    ],
-                    'q' => [
-                        'tag' => [
-                            'name' => $v,
-                            'part' => $part
-                        ]
                     ]
                 ]);
+            } else {
+                $r = \array_pop($a);
+                // For `/…/tag/:name/:part`
+                if ($a && $at >= 0 && $r === $sub) {
+                    if ($file = \exist(\LOT . \D . 'tag' . \D . '{#,}' . \rawurldecode($v) . '.{' . $x . '}', 1)) {
+                        \lot('tag', new \Tag($file, [
+                            'parent' => \exist(\LOT . \D . 'page' . \D . \rawurldecode(\implode(\D, $a)) . '.{' . $x . '}', 1) ?: null
+                        ]));
+                    }
+                    \Hook::set('route.page', __NAMESPACE__ . "\\route__page", 90);
+                    \Hook::set('route.tag', __NAMESPACE__ . "\\route__tag", 100);
+                    \State::set([
+                        'is' => [
+                            'tag' => false,
+                            'tags' => true
+                        ],
+                        'q' => [
+                            'tag' => [
+                                'name' => $v,
+                                'part' => $part
+                            ]
+                        ]
+                    ]);
+                }
             }
         }
     }
