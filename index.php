@@ -62,7 +62,7 @@ namespace x\tag {
                 if ($name = $state->q('tag.name')) {
                     $chunk = $tag->chunk ?? $page->chunk ?? 5;
                     $id = seek\id($name);
-                    $sort = \patch([1, 'path'], (array) ($page->sort ?? []), (array) ($tag->sort ?? []));
+                    $sort = \patch([1, 'path'], (array) ($tag->sort ?? []), (array) ($page->sort ?? []));
                     $pages = $page->children($x, true)->is(function ($v) use ($id, $name) {
                         if (!$tags = $v->offsetGet('tags')) {
                             return false;
@@ -100,7 +100,7 @@ namespace x\tag {
                 }
                 // For `/…/tag/:part`
                 $chunk = $state->x->tag->page->chunk ?? $page->chunk ?? 5;
-                $sort = \patch([1, 'path'], (array) ($page->sort ?? []), (array) ($state->x->tag->lot->sort ?? []));
+                $sort = \patch([1, 'path'], (array) ($state->x->tag->lot->sort ?? []), (array) ($page->sort ?? []));
                 $tags = [];
                 if ($pages = $page->children($x, true)) {
                     foreach ($pages as $v) {

@@ -15,11 +15,7 @@ class Tags extends Pages {
     }
 
     public function page(...$lot) {
-        static $c = [];
-        if (isset($c[$id = json_encode($lot)])) {
-            return $c[$id];
-        }
-        return ($c[$id] = new Tag(...$lot));
+        return new Tag(...$lot);
     }
 
     public static function from(...$lot) {
