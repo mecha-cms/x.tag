@@ -5,7 +5,7 @@ class Tags extends Pages {
     public function __toString(): string {
         $tags = [];
         foreach ($this->getIterator() as $v) {
-            if (!is_string($n = $v->name)) {
+            if (!is_string($n = $v->name())) {
                 continue;
             }
             $tags[$n] = 1;
