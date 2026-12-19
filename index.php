@@ -6,12 +6,12 @@ namespace {
 }
 
 namespace x\tag {
-    use function x\page\{part, x};
+    use function x\page\part, x\page\x;
     use const EXTR_SKIP;
     use function array_pop, array_replace, array_values, explode, extract, implode, is_int, is_string, rawurldecode, strlen, strpos, substr, trim;
     use const D, LOT;
     use function _lot, i, q;
-    use Hook, Page, Pages, Pager, State, Tags;
+    use Hook, Page, Pages, Pager, State, Tag, Tags;
     function route__page($content, $path, $query, $hash) {
         if (null !== $content) {
             return $content;

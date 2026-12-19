@@ -10,7 +10,7 @@ class Tag extends Page {
             return null;
         }
         $parent = $this->parent();
-        $s = '/' . implode('/', _map([state('x.tag.sub') ?? 'tag', $name], fn ($v) => rawurlencode($v)));
+        $s = '/' . implode('/', _map([trim(state('x.tag.sub') ?? 'tag', '/'), $name], fn ($v) => rawurlencode($v)));
         return ($parent ? $parent->route() : "") . $s . ($parent ? '/1' : "");
     }
 
