@@ -254,7 +254,7 @@ namespace x\tag {
                 State::set([
                     'q' => [
                         'tag' => [
-                            'name' => $v,
+                            'name' => rawurldecode($v),
                             'part' => $at >= 0 ? $part : null
                         ]
                     ]
