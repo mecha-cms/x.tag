@@ -1,10 +1,6 @@
-<?php namespace x\tag\hook;
+<?php
 
-use Hook;
-use function _top;
-use function is_object, is_string;
-
-function tag__is__current($value) {
+Hook::set('tag.is.current', function ($value) {
     if (null !== $value) {
         return $value;
     }
@@ -14,6 +10,4 @@ function tag__is__current($value) {
         return $name === $current->name();
     }
     return false;
-}
-
-Hook::set('tag.is.current', tag__is__current(...), 2);
+}, 2);

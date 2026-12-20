@@ -1,11 +1,6 @@
-<?php namespace x\page;
+<?php
 
-use Page, Tags;
-use const D, LOT;
-use function _exist, x\page\x, x\tag\seek\name;
-use function dirname, is_int, is_string;
-
-function __tags() {
+Page::_('tags', function () {
     if (!$path = $this->path) {
         return null;
     }
@@ -13,11 +8,11 @@ function __tags() {
         return null;
     }
     $lot = [];
-    $parent = _exist(dirname($path) . '.{' . ($x = x()) . '}', 1) ?: null;
+    $parent = _exist(dirname($path) . '.{' . ($x = x\page\x()) . '}', 1) ?: null;
     foreach ((array) $tags as $tag) {
         // Get tag name by ID
         if (is_int($tag)) {
-            $tag = name($tag);
+            $tag = x\tag\seek\name($tag);
         }
         // Get tag path by name
         if (is_string($tag) && ($path = _exist(LOT . D . 'tag' . D . '{#,}' . $tag . '.{' . $x . '}', 1))) {
@@ -28,6 +23,4 @@ function __tags() {
         }
     }
     return new Tags($lot);
-}
-
-Page::_('tags', __tags(...));
+});
