@@ -32,7 +32,7 @@ namespace x\tag {
                 return Hook::hit('route.tag', [$content, ($a ? '/' . implode('/', $a) : "") . '/' . $part, $query, $hash]);
             }
             // For `/…/tag/:name/:part`
-            if ($sub === array_pop($a) && _exist(LOT . D . 'tag' . D . '{#,}' . rawurldecode($v) . '.{' . x() . '}', 1)) {
+            if ($sub === array_pop($a) && _exist(LOT . D . 'tag' . D . '{!,#,}' . rawurldecode($v) . '.{' . x() . '}', 1)) {
                 return Hook::hit('route.tag', [$content, ($a ? '/' . implode('/', $a) : "") . '/' . $part, $query, $hash]);
             }
         }
@@ -108,7 +108,7 @@ namespace x\tag {
                                 $kk = seek\name($kk);
                             }
                             // Get tag path by name
-                            if (is_string($kk) && ($f = _exist(LOT . D . 'tag' . D . '{#,}' . $kk . '.{' . $x . '}', 1))) {
+                            if (is_string($kk) && ($f = _exist(LOT . D . 'tag' . D . '{!,#,}' . $kk . '.{' . $x . '}', 1))) {
                                 $tags[$kk] = [
                                     'parent' => $page->path,
                                     'path' => $f
@@ -146,7 +146,7 @@ namespace x\tag {
         // For `/tag/:name`, and `/tag/:name/:part`
         if ($name = $state->q('tag.name')) {
             _top('page', $tag);
-            if ($file = _exist(LOT . D . 'tag' . D . '{#,}' . $name . '.{' . $x . '}', 1)) {
+            if ($file = _exist(LOT . D . 'tag' . D . '{!,#,}' . $name . '.{' . $x . '}', 1)) {
                 $chunk = $tag->chunk ?? 5;
                 $id = seek\id($name);
                 $sort = array_replace([1, 'path'], (array) ($tag->sort ?? []));
@@ -178,8 +178,8 @@ namespace x\tag {
                 $pager->path = $path . '/' . $sub . '/' . $name;
                 _top('pager', $pager = $pager->chunk($chunk, $at));
                 _top('pages', $pages = $pages->chunk($chunk, $at));
-                if (0 === ($count = \q($pages))) {
-                    _top('t')[] = \i('Error');
+                if (0 === ($count = q($pages))) {
+                    _top('t')[] = i('Error');
                 }
                 State::set([
                     'has' => [
@@ -245,7 +245,7 @@ namespace x\tag {
             ]);
             // For `/tag/:name/…`
             if ("" !== ($v = substr($path, strlen($sub) + 1))) {
-                if ($file = _exist(LOT . D . 'tag' . D . '{#,}' . rawurldecode($v) . '.{' . $x . '}', 1)) {
+                if ($file = _exist(LOT . D . 'tag' . D . '{!,#,}' . rawurldecode($v) . '.{' . $x . '}', 1)) {
                     _top('tag', $tag = new Tag($file));
                 }
                 // A tag does not need to exist in order to declare route query data. Given the subjective nature of
@@ -279,7 +279,7 @@ namespace x\tag {
                 $r = array_pop($a);
                 // For `/…/tag/:name/:part`
                 if ($a && $at >= 0 && $r === $sub) {
-                    if ($file = _exist(LOT . D . 'tag' . \D . '{#,}' . rawurldecode($v) . '.{' . $x . '}', 1)) {
+                    if ($file = _exist(LOT . D . 'tag' . D . '{!,#,}' . rawurldecode($v) . '.{' . $x . '}', 1)) {
                         _top('tag', new Tag($file, [
                             'parent' => _exist(LOT . D . 'page' . D . rawurldecode(implode(D, $a)) . '.{' . $x . '}', 1) ?: null
                         ]));
